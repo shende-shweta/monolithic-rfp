@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Harness Modernization Demo</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Inter,sans-serif;
+}
+
+body{
+    background:#f4f7fb;
+}
+
+header{
+    background:#0f172a;
+    color:white;
+    padding:20px 35px;
+    box-shadow:0 5px 20px rgba(0,0,0,.15);
+}
+
+header h2{
+    font-size:28px;
+}
+
+.tabs{
+    display:flex;
+    gap:12px;
+    padding:18px 25px;
+    background:white;
+    box-shadow:0 3px 10px rgba(0,0,0,.08);
+    overflow:auto;
+}
+
+.tab{
+    border:none;
+    cursor:pointer;
+    padding:12px 22px;
+    border-radius:10px;
+    background:#eef4ff;
+    color:#2563eb;
+    font-weight:600;
+    transition:.25s;
+    white-space:nowrap;
+}
+
+.tab:hover{
+    background:#dbeafe;
+}
+
+.tab.active{
+    background:#2563eb;
+    color:white;
+}
+
+.pr-actions{
+    display:none;
+    gap:10px;
+    padding:0 25px 14px;
+    background:white;
+    border-bottom:1px solid #e5e7eb;
+    align-items:center;
+}
+
+.pr-actions.visible{
+    display:flex;
+}
+
+.pr-actions-label{
+    font-size:13px;
+    font-weight:600;
+    color:#64748b;
+    margin-right:4px;
+}
+
+.pr-btn{
+    border:1px solid #bfdbfe;
+    cursor:pointer;
+    padding:9px 16px;
+    border-radius:10px;
+    background:#f8fafc;
+    color:#1e40af;
+    font-size:13px;
+    font-weight:600;
+    transition:.2s;
+}
+
+.pr-btn:hover{
+    background:#eef4ff;
+}
+
+.pr-btn.active{
+    background:#2563eb;
+    border-color:#2563eb;
+    color:white;
+}
+
+.content{
+    height:calc(100vh - 170px);
+    padding:15px;
+}
+
+iframe{
+    width:100%;
+    height:100%;
+    border:none;
+    border-radius:14px;
+    background:white;
+    box-shadow:0 10px 30px rgba(0,0,0,.12);
+}
+</style>
+
+</head>
+<body>
+
+<header>
+    <h2>AI Harness Workbench</h2>
+</header>
+
+<div class="tabs">
+
+<button class="tab active"
+onclick="loadPage(this,'IVR App.html')">
+📞 IVR Application
+</button>
+
+<button class="tab"
+onclick="loadPage(this,'Code Repo.html')">
+💻 Code Repository
+</button>
+
+<button class="tab"
+onclick="loadPage(this,'AI Harness Workbench.html')">
+🤖 AI Harness Workbench
+</button>
+
+<button class="tab"
+id="pr-tab"
+onclick="loadPullRequest(this)">
+🔀 Pull Request
+</button>
+
+<button class="tab"
+onclick="loadPage(this,'Token Consumption.html')">
+📊 Token Consumption
+</button>
+
+</div>
+
+<div class="pr-actions" id="pr-actions">
+    <span class="pr-actions-label">Pull Request:</span>
+    <button class="pr-btn active"
+    id="pr-preview-btn"
+    onclick="loadPrContent(this,'PR with modular code.html')">
+    PR Preview
+    </button>
+    <button class="pr-btn"
+    id="pr-files-btn"
+    onclick="loadPrContent(this,'PR with modular code-1.html')">
+    View File Changes
+    </button>
+</div>
+
+<div class="content">
+
+<iframe
+id="viewer"
+src="IVR App.html">
+</iframe>
+
+</div>
+
+<script>
+
+const prActions = document.getElementById("pr-actions");
+
+function setActiveTab(btn){
+    document.querySelectorAll(".tab")
+    .forEach(t=>t.classList.remove("active"));
+    btn.classList.add("active");
+}
+
+function loadPage(btn,page){
+    setActiveTab(btn);
+    prActions.classList.remove("visible");
+    document.getElementById("viewer").src=page;
+}
+
+function loadPullRequest(btn){
+    setActiveTab(btn);
+    prActions.classList.add("visible");
+
+    const activePrBtn =
+        prActions.querySelector(".pr-btn.active") ||
+        document.getElementById("pr-preview-btn");
+
+    document.querySelectorAll(".pr-btn")
+    .forEach(b=>b.classList.remove("active"));
+    activePrBtn.classList.add("active");
+
+    document.getElementById("viewer").src =
+        activePrBtn === document.getElementById("pr-files-btn")
+            ? "PR with modular code-1.html"
+            : "PR with modular code.html";
+}
+
+function loadPrContent(btn,page){
+    setActiveTab(document.getElementById("pr-tab"));
+    prActions.classList.add("visible");
+
+    document.querySelectorAll(".pr-btn")
+    .forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+
+    document.getElementById("viewer").src=page;
+}
+
+</script>
+
+</body>
+</html>

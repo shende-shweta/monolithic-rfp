@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Observability Platform</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+    /* Custom Skeleton Shimmer Loading Animation */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton-loading {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    /* Content Fade In Animation */
+    .fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Run Section Staggered Row Animation */
+    @keyframes rowSlideIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .animate-row {
+      opacity: 0;
+      animation: rowSlideIn 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#F4F6F9] text-slate-800 h-screen overflow-hidden antialiased flex">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+    <span id="toast-text" class="font-medium text-sm">Action completed successfully!</span>
+  </div>
+
+  <!-- 1. LEFT SIDEBAR -->
+  <aside class="w-64 bg-white border-r border-slate-200 flex flex-col justify-between p-4 shrink-0 z-20">
+    <div>
+      <div class="flex items-center justify-between pb-6 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 bg-orange-100 rounded-xl text-orange-600">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <span class="font-bold text-slate-800 text-base tracking-tight">AI Observability</span>
+        </div>
+        <button class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <nav class="mt-6 space-y-1" id="sidebar-nav">
+        <button onclick="switchMainNav('Overview')" data-nav="Overview" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50">
+          <div class="flex items-center gap-3">
+            <i data-lucide="layout-grid" class="w-4 h-4 text-slate-400"></i>
+            <span>Overview</span>
+          </div>
+        </button>
+        <button onclick="switchMainNav('Discovery')" data-nav="Discovery" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all bg-blue-50/80 text-blue-600 border border-blue-100 shadow-sm">
+          <div class="flex items-center gap-3">
+            <i data-lucide="compass" class="w-4 h-4 text-blue-600"></i>
+            <span>Discovery</span>
+          </div>
+          <span class="px-2 py-0.5 text-xs rounded-full bg-orange-100 text-orange-600 font-bold">7</span>
+        </button>
+        <button onclick="switchMainNav('Run')" data-nav="Run" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50">
+          <div class="flex items-center gap-3">
+            <i data-lucide="play-circle" class="w-4 h-4 text-slate-400"></i>
+            <span>Run</span>
+          </div>
+          <span class="px-2 py-0.5 text-xs rounded-full bg-orange-100 text-orange-600 font-bold">7</span>
+        </button>
+        <button onclick="switchMainNav('Optimize')" data-nav="Optimize" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50">
+          <div class="flex items-center gap-3">
+            <i data-lucide="trending-up" class="w-4 h-4 text-slate-400"></i>
+            <span>Optimize</span>
+          </div>
+          <span class="px-2 py-0.5 text-xs rounded-full bg-orange-100 text-orange-600 font-bold">3</span>
+        </button>
+        <button onclick="switchMainNav('Token Consumption')" data-nav="Token Consumption" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50">
+          <div class="flex items-center gap-3">
+            <i data-lucide="coins" class="w-4 h-4 text-slate-400"></i>
+            <span>Token Consumption</span>
+          </div>
+        </button>
+      </nav>
+    </div>
+
+    <div class="pt-4 border-t border-slate-100">
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/60 text-xs text-slate-500">
+        <span class="font-bold text-slate-700 block mb-0.5">GlobalLogic AI Suite</span>
+        <span>Enterprise Observability v2.4</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 2. MAIN WORKSPACE AREA -->
+  <main class="flex-1 overflow-y-auto p-8 relative flex flex-col" id="main-scroll-area">
+    
+    <header class="mb-6 shrink-0">
+      <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">AI Observability</h1>
+      <p class="text-sm text-slate-500 mt-1">A high-level view of product health, lifecycle and key metrics.</p>
+    </header>
+
+    <!-- Global Filters -->
+    <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 grid grid-cols-3 gap-4 mb-6 shrink-0">
+      <div>
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Customer</label>
+        <select class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 outline-none">
+          <option>Klearcom</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">GL Offering</label>
+        <select class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 outline-none">
+          <option>AI Engineering</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Product Line</label>
+        <select class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 outline-none">
+          <option>Voice Platform</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- PRODUCT LIFECYCLE TABS -->
+    <div class="text-center mb-3 shrink-0">
+      <span class="text-xs font-extrabold text-indigo-600 tracking-widest uppercase">✦ PRODUCT LIFECYCLE ✦</span>
+      <p class="text-xs text-slate-400 mt-0.5">A continuous journey from discovery to optimization.</p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4 mb-6 shrink-0" id="lifecycle-tabs">
+      <button onclick="switchMainNav('Discovery')" id="lifecycle-tab-Discovery" class="flex items-center gap-4 p-4 rounded-2xl border text-left transition-all bg-white border-blue-500 shadow-md ring-2 ring-blue-500/10">
+        <div class="p-3 rounded-xl bg-blue-50 text-blue-600"><i data-lucide="compass" class="w-6 h-6"></i></div>
+        <div>
+          <h4 class="font-bold text-slate-800 text-base">Discovery</h4>
+          <p class="text-xs text-slate-400">Understand the landscape</p>
+        </div>
+      </button>
+      <button onclick="switchMainNav('Run')" id="lifecycle-tab-Run" class="flex items-center gap-4 p-4 rounded-2xl border text-left transition-all bg-white/60 border-slate-200 hover:bg-white">
+        <div class="p-3 rounded-xl bg-slate-100 text-slate-500"><i data-lucide="play-circle" class="w-6 h-6"></i></div>
+        <div>
+          <h4 class="font-bold text-slate-800 text-base">Run</h4>
+          <p class="text-xs text-slate-400">Operate and track</p>
+        </div>
+      </button>
+      <button onclick="switchMainNav('Optimize')" id="lifecycle-tab-Optimize" class="flex items-center gap-4 p-4 rounded-2xl border text-left transition-all bg-white/60 border-slate-200 hover:bg-white">
+        <div class="p-3 rounded-xl bg-slate-100 text-slate-500"><i data-lucide="trending-up" class="w-6 h-6"></i></div>
+        <div>
+          <h4 class="font-bold text-slate-800 text-base">Optimize</h4>
+          <p class="text-xs text-slate-400">Measure and improve</p>
+        </div>
+      </button>
+    </div>
+
+    <!-- MAIN DYNAMIC VIEWPORT CONTAINER -->
+    <div class="flex-1 flex flex-col pb-8" id="dynamic-viewport">
+      <!-- Injected dynamically via JavaScript -->
+    </div>
+
+  </main>
+
+  <script>
+    var currentNav = 'Discovery';
+    var currentSelectedBlock = 'architecture';
+    var currentOptimizeBlock = 'run_validation';
+    var isLoadingGraph = false;
+
+    function showToast(msg) {
+      var toast = document.getElementById('toast');
+      var toastText = document.getElementById('toast-text');
+      if (toast && toastText) {
+        toastText.innerText = msg;
+        toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(function() {
+          toast.classList.remove('translate-y-0', 'opacity-100');
+          toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+        }, 3000);
+      }
+    }
+
+    function switchMainNav(nav) {
+      currentNav = nav;
+      render();
+    }
+
+    function selectBlock(blockId) {
+      if (currentSelectedBlock === blockId && !isLoadingGraph) return;
+      currentSelectedBlock = blockId;
+      
+      isLoadingGraph = true;
+      render();
+      
+      setTimeout(function() {
+        isLoadingGraph = false;
+        render();
+      }, 450);
+    }
+
+    function selectOptimizeBlock(blockId) {
+      currentOptimizeBlock = blockId;
+      render();
+    }
+
+    /* Opens Agent Inspector in a Full-Width New Window / Tab */
+    function openAgentInspectorInNewTab(agentName) {
+      var agentSlug = agentName.toLowerCase().replace(/\s+/g, '-');
+      var newWin = window.open('', '_blank');
+      if (!newWin) return;
+
+      var htmlContent = '<!DOCTYPE html>' +
+'<html lang="en">' +
+'<head>' +
+  '<meta charset="UTF-8">' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+  '<title>Agent Inspector - ' + agentName + '</title>' +
+  '<script src="https://cdn.tailwindcss.com"><\/script>' +
+  '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">' +
+  '<script src="https://unpkg.com/lucide@latest"><\/script>' +
+  '<style>' +
+    'body { font-family: \'Inter\', sans-serif; }' +
+    '::-webkit-scrollbar { width: 8px; height: 8px; }' +
+    '::-webkit-scrollbar-track { background: #f1f5f9; }' +
+    '::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }' +
+  '</style>' +
+'</head>' +
+'<body class="bg-[#F4F6F9] text-slate-800 min-h-screen p-4 md:p-6 overflow-y-auto antialiased">' +
+  '<div class="w-full space-y-4">' +
+    /* Top Full-Width Control Bar */
+    '<div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs w-full">' +
+      '<button onclick="window.close()" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs">' +
+        '<i data-lucide="arrow-left" class="w-4 h-4"></i> Close Tab & Return' +
+      '</button>' +
+      '<div class="text-xs font-bold text-slate-500">Agent: <span class="text-slate-900 font-extrabold text-sm">' + agentName + '</span></div>' +
+    '</div>' +
+
+    /* Main Agent Inspector Full-Width Workspace Container */
+    '<div class="flex bg-white rounded-2xl border border-slate-200 shadow-xs min-h-[calc(100vh-120px)] w-full overflow-hidden">' +
+      
+      /* Left Configuration Sidebar */
+      '<div class="w-72 border-r border-slate-100 p-5 bg-slate-50/40 flex flex-col justify-between shrink-0 text-xs space-y-4">' +
+        '<div class="space-y-5">' +
+          /* Brand & Home */
+          '<div class="flex items-center justify-between pb-3.5 border-b border-slate-200/60">' +
+            '<div class="flex items-center gap-2.5 font-black text-slate-900 text-xs">' +
+              '<div class="w-6 h-6 bg-orange-500 rounded-lg flex items-center justify-center text-white text-xs font-extrabold">G</div>' +
+              'GlobalLogic' +
+            '</div>' +
+            '<button class="px-2.5 py-1 border border-slate-200 bg-white rounded-lg text-[11px] font-bold text-slate-600 flex items-center gap-1 hover:bg-slate-50 shadow-2xs"><i data-lucide="home" class="w-3.5 h-3.5"></i> Home</button>' +
+          '</div>' +
+
+          /* Projects Section */
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">PROJECTS</label>' +
+            '<select class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 outline-none mb-2 shadow-2xs">' +
+              '<option>test-code-takeover</option>' +
+            '</select>' +
+            '<button class="w-full py-2 border border-dashed border-slate-300 bg-white hover:bg-slate-50 rounded-xl text-slate-600 font-bold text-xs flex items-center justify-center gap-1 transition-colors">+ New Project</button>' +
+          '</div>' +
+
+          /* Input Task Area */
+          '<div>' +
+            '<label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">INPUT</label>' +
+            '<div class="relative bg-white border border-slate-200 rounded-xl p-3 space-y-3 shadow-2xs">' +
+              '<p class="text-slate-400 text-xs">Ask a question or describe a task...</p>' +
+              '<div class="flex items-center justify-between pt-2">' +
+                '<i data-lucide="paperclip" class="w-4 h-4 text-slate-400 cursor-pointer hover:text-slate-600"></i>' +
+                '<button class="p-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-500 transition-colors"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>' +
+              '</div>' +
+            '</div>' +
+            '<p class="text-[11px] text-slate-400 mt-2 font-medium">No file selected</p>' +
+          '</div>' +
+
+          /* Project Config Details */
+          '<div class="pt-3 border-t border-slate-200/60">' +
+            '<div class="flex items-center justify-between mb-2.5">' +
+              '<span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">PROJECT CONFIG</span>' +
+              '<i data-lucide="edit-3" class="w-3.5 h-3.5 text-slate-400 cursor-pointer hover:text-slate-600"></i>' +
+            '</div>' +
+            '<div class="space-y-2 text-xs text-slate-600">' +
+              '<div class="flex justify-between items-center"><span class="font-bold uppercase text-[10px] text-slate-400">WORKFLOW</span> <span class="font-semibold text-slate-800">Code Takeover Agent</span></div>' +
+              '<div class="flex justify-between items-center"><span class="font-bold uppercase text-[10px] text-slate-400">IDE</span> <span class="font-semibold text-slate-800">Cursor (Agent CLI)</span></div>' +
+              '<div class="flex justify-between items-center"><span class="font-bold uppercase text-[10px] text-slate-400">LLM</span> <span class="font-semibold text-slate-800">auto</span></div>' +
+              '<div class="flex justify-between items-center"><span class="font-bold uppercase text-[10px] text-slate-400">CLOUD</span> <span class="font-semibold text-slate-800">On Premises</span></div>' +
+              '<div class="flex justify-between items-center"><span class="font-bold uppercase text-[10px] text-slate-400">MCP</span> <span class="font-semibold text-slate-800 text-[10px]">JIRA, Github, Confluence</span></div>' +
+              '<div class="flex justify-between items-center"><span class="font-bold uppercase text-[10px] text-slate-400">LANGUAGE</span> <span class="font-semibold text-slate-800">ReactJS</span></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<button class="w-full py-2.5 bg-white border border-slate-200 rounded-xl text-slate-700 font-extrabold text-[11px] uppercase tracking-wider hover:bg-slate-50 transition-colors shadow-2xs">SETTINGS</button>' +
+      '</div>' +
+
+      /* Main Full-Width Inspector Content Panel */
+      '<div class="flex-1 p-6 lg:p-8 flex flex-col justify-between bg-white space-y-6 overflow-y-auto w-full">' +
+        '<div class="space-y-6 w-full">' +
+          
+          /* Header */
+          '<div class="flex items-center justify-between border-b border-slate-100 pb-4">' +
+            '<div>' +
+              '<h2 class="text-2xl font-extrabold text-slate-900">Agent Inspector</h2>' +
+              '<p class="text-xs text-slate-400 font-medium mt-0.5">Review and manage individual agent output</p>' +
+            '</div>' +
+          '</div>' +
+
+          /* Status Bar */
+          '<div class="flex items-center justify-between pt-1">' +
+            '<div class="flex items-center gap-3">' +
+              '<span class="font-black text-xs text-slate-500 uppercase tracking-wider">EXECUTION OUTPUT</span>' +
+              '<span class="bg-amber-100 text-amber-700 border border-amber-300 text-xs font-extrabold px-3 py-1 rounded-full flex items-center gap-1">✓ SIGNED OFF</span>' +
+            '</div>' +
+            '<button onclick="alert(\'Downloading Execution Report PDF...\')" class="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-blue-600 rounded-xl text-xs font-bold hover:bg-slate-50 shadow-2xs transition-colors">' +
+              '<i data-lucide="download" class="w-4 h-4"></i> Download PDF' +
+            '</button>' +
+          '</div>' +
+
+          /* Detailed Code Analysis Box */
+          '<div class="border border-slate-200/90 rounded-2xl p-6 bg-slate-50/20 space-y-5 font-sans text-xs w-full shadow-2xs">' +
+            
+            /* Run Info Banner */
+            '<div class="font-mono text-xs text-slate-700 font-medium bg-slate-100/80 p-3 rounded-xl border border-slate-200/60 leading-relaxed break-all">' +
+              '<strong class="font-extrabold text-slate-900">agent:</strong> ' + agentSlug + '-agent <strong class="font-extrabold text-slate-900">cli:</strong> Cursor Agent CLI <strong class="font-extrabold text-slate-900">llm:</strong> auto <strong class="font-extrabold text-slate-900">run_id:</strong> 20260716T161002_4cxqw0 <strong class="font-extrabold text-slate-900">generated_at:</strong> 2026-07-16T10:40:02.423Z' +
+            '</div>' +
+
+            /* Summary Details */
+            '<div class="space-y-2">' +
+              '<h3 class="text-base font-extrabold text-slate-900">Code Analysis — shende-shweta/FSDKC (Klearcom Platform)</h3>' +
+              '<div class="text-xs text-slate-600 space-y-1 font-mono pt-1">' +
+                '<div><strong class="font-bold font-sans text-slate-800">Repository:</strong> shende-shweta/FSDKC @ main</div>' +
+                '<div><strong class="font-bold font-sans text-slate-800">Analysis scope:</strong> Full monorepo (50 source files per blueprint index)</div>' +
+                '<div><strong class="font-bold font-sans text-slate-800">Source access:</strong> Public clone ( <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800 border border-slate-200">git clone https://github.com/shende-shweta/FSDKC.git</code> ); GitHub OAuth MCP unavailable this run.</div>' +
+              '</div>' +
+            '</div>' +
+
+            /* Detected Stack Table */
+            '<div class="space-y-3 pt-2 w-full">' +
+              '<h4 class="font-bold text-xs text-slate-900 uppercase tracking-wide">1. Detected Stack</h4>' +
+              '<div class="overflow-x-auto border border-slate-200 rounded-xl w-full shadow-2xs">' +
+                '<table class="w-full text-left border-collapse text-xs">' +
+                  '<thead class="bg-slate-50 border-b border-slate-200 font-bold text-slate-700">' +
+                    '<tr>' +
+                      '<th class="p-3 border-r border-slate-200 w-1/5">Layer</th>' +
+                      '<th class="p-3 border-r border-slate-200 w-1/4">Detection</th>' +
+                      '<th class="p-3 border-r border-slate-200 w-24">Confidence</th>' +
+                      '<th class="p-3">Evidence</th>' +
+                    '</tr>' +
+                  '</thead>' +
+                  '<tbody class="divide-y divide-slate-200 text-slate-700 font-medium">' +
+                    '<tr class="hover:bg-slate-50/50"><td class="p-3 border-r border-slate-200 font-bold">Primary languages</td><td class="p-3 border-r border-slate-200">PHP 8.3, TypeScript/TSX, JavaScript (ES modules)</td><td class="p-3 border-r border-slate-200 font-bold text-emerald-600">high</td><td class="p-3 font-mono text-[11px]"><code class="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">.php</code> controllers/models; <code class="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">.tsx / .ts</code> frontend; <code class="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">dev-api/src/*.js</code> with "type": "module"</td></tr>' +
+                    '<tr class="hover:bg-slate-50/50"><td class="p-3 border-r border-slate-200 font-bold">Backend (production)</td><td class="p-3 border-r border-slate-200">Laravel 12 (PHP)</td><td class="p-3 border-r border-slate-200 font-bold text-emerald-600">high</td><td class="p-3 font-mono text-[11px]"><code class="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">backend/composer.json</code> ; laravel/framework: ^12.0 ; bootstrap/app.php ; Eloquent models</td></tr>' +
+                    '<tr class="hover:bg-slate-50/50"><td class="p-3 border-r border-slate-200 font-bold">Backend (dev shortcut)</td><td class="p-3 border-r border-slate-200">Express 4 (Node.js)</td><td class="p-3 border-r border-slate-200 font-bold text-emerald-600">high</td><td class="p-3 font-mono text-[11px]"><code class="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">dev-api/package.json</code> → express: ^4.21.2 ; <code class="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">dev-api/src/server.js</code> mirrors Laravel routes</td></tr>' +
+                    '<tr class="hover:bg-slate-50/50"><td class="p-3 border-r border-slate-200 font-bold">Frontend</td><td class="p-3 border-r border-slate-200">React 19 + Vite 6 + React Router 7</td><td class="p-3 border-r border-slate-200 font-bold text-emerald-600">high</td><td class="p-3 font-mono text-[11px]"><code class="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">frontend/package.json</code> ; vite.config.ts ; App.tsx with &lt;Routes&gt;</td></tr>' +
+                    '<tr class="hover:bg-slate-50/50"><td class="p-3 border-r border-slate-200 font-bold">State (frontend)</td><td class="p-3 border-r border-slate-200">TanStack Query v5 + Zustand</td><td class="p-3 border-r border-slate-200 font-bold text-emerald-600">high</td><td class="p-3 font-mono text-[11px]">@tanstack/react-query in pages; useUiStore in store/uiStore.ts</td></tr>' +
+                    '<tr class="hover:bg-slate-50/50"><td class="p-3 border-r border-slate-200 font-bold">Relational data</td><td class="p-3 border-r border-slate-200">MariaDB/MySQL via Eloquent</td><td class="p-3 border-r border-slate-200 font-bold text-emerald-600">high</td><td class="p-3 font-mono text-[11px]">docker/mariadb/init.sql ; config/database.php ; 4 Eloquent models</td></tr>' +
+                    '<tr class="hover:bg-slate-50/50"><td class="p-3 border-r border-slate-200 font-bold">Document store</td><td class="p-3 border-r border-slate-200">MongoDB 7 ( <code class="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">klearcom DB</code> )</td><td class="p-3 border-r border-slate-200 font-bold text-emerald-600">high</td><td class="p-3 font-mono text-[11px]">MongoService.php, dev-api/src/mongo.js ; collections: transcripts, test_events, call_diagnostics</td></tr>' +
+                    '<tr class="hover:bg-slate-50/50"><td class="p-3 border-r border-slate-200 font-bold">Build/deploy</td><td class="p-3 border-r border-slate-200">Docker Compose (nginx, PHP-FPM, MariaDB, MongoDB, Vite frontend)</td><td class="p-3 border-r border-slate-200 font-bold text-emerald-600">high</td><td class="p-3 font-mono text-[11px]">docker-compose.yml ; docker/php/Dockerfile ; frontend/Dockerfile</td></tr>' +
+                    '<tr class="hover:bg-slate-50/50"><td class="p-3 border-r border-slate-200 font-bold">CI</td><td class="p-3 border-r border-slate-200">GitHub Actions (PHPUnit + frontend build)</td><td class="p-3 border-r border-slate-200 font-bold text-emerald-600">high</td><td class="p-3 font-mono text-[11px]">.github/workflows/ci.yml</td></tr>' +
+                    '<tr class="hover:bg-slate-50/50"><td class="p-3 border-r border-slate-200 font-bold">Testing</td><td class="p-3 border-r border-slate-200">PHPUnit 11 (minimal unit tests)</td><td class="p-3 border-r border-slate-200 font-bold text-amber-600">medium</td><td class="p-3 font-mono text-[11px]">backend/tests/Unit/*.php — 2 test classes, weak coverage</td></tr>' +
+                  '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        /* Bottom Input Response Area */
+        '<div class="pt-2 w-full">' +
+          '<p class="text-xs text-slate-400 font-medium mb-2">This step is marked complete. Need to change something? Type an update below and Send Reply to re-run this agent:</p>' +
+          '<div class="relative bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between shadow-2xs">' +
+            '<input type="text" placeholder="Type your answer or choice (e.g. \'1\' or \'Implement the LoginPage.tsx component\')..." class="w-full bg-transparent text-xs outline-none text-slate-700 font-medium pr-4">' +
+            '<button onclick="alert(\'Re-running ' + agentName + '...\')" class="p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-all shrink-0 cursor-pointer shadow-xs active:scale-95"><i data-lucide="send" class="w-4 h-4"></i></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>' +
+  '<script>' +
+    'if (window.lucide) { lucide.createIcons(); }' +
+  '<\/script>' +
+'</body>' +
+'</html>';
+
+      newWin.document.write(htmlContent);
+      newWin.document.close();
+    }
+
+    var discoveryCards = [
+      { id: 'architecture', title: 'Architecture & Design Analysis', icon: 'layout', color: 'bg-orange-100 text-orange-600' },
+      { id: 'code_quality', title: 'Code Quality & Complexity Analysis', icon: 'wrench', color: 'bg-slate-100 text-slate-600' },
+      { id: 'frontend', title: 'Frontend Modernization Analysis', icon: 'layout-grid', color: 'bg-purple-100 text-purple-600' },
+      { id: 'backend', title: 'Backend Modernization Analysis', icon: 'settings', color: 'bg-slate-100 text-slate-600' },
+      { id: 'testing', title: 'Testing & Quality Assurance Analysis', icon: 'pen-tool', color: 'bg-emerald-100 text-emerald-600' },
+      { id: 'security', title: 'Security Analysis', icon: 'shield', color: 'bg-slate-100 text-slate-600', alert: true },
+      { id: 'debt', title: 'Technical Debt', icon: 'clipboard-list', color: 'bg-amber-100 text-amber-600' }
+    ];
+
+    var runAgentsData = [
+      { id: 1, name: 'Code Analyser', icon: 'search', color: 'text-sky-500 bg-sky-50', status: 'Completed', runtime: '1m 43s', tokens: '539,187' },
+      { id: 2, name: 'Design Spec', icon: 'pie-chart', color: 'text-orange-500 bg-orange-50', status: 'Completed', runtime: '1m 19s', tokens: '380,196' },
+      { id: 3, name: 'Task List', icon: 'clipboard-list', color: 'text-amber-500 bg-amber-50', status: 'Completed', runtime: '1m 31s', tokens: '364,992' },
+      { id: 4, name: 'Jira Spec Creator', icon: 'bar-chart-3', color: 'text-yellow-600 bg-yellow-50', status: 'Completed', runtime: '48s', tokens: '189,388' },
+      { id: 5, name: 'Code Gen', icon: 'monitor', color: 'text-indigo-500 bg-indigo-50', status: 'Completed', runtime: '2m 30s', tokens: '904,443' },
+      { id: 6, name: 'Test Gen', icon: 'edit-2', color: 'text-teal-500 bg-teal-50', status: 'Completed', runtime: '1m 2s', tokens: '500,282' },
+      { id: 7, name: 'PR Agent', icon: 'send', color: 'text-rose-500 bg-rose-50', status: 'Completed', runtime: '1m 12s', tokens: '881,370' }
+    ];
+
+    var analysisData = {
+      architecture: {
+        title: "ARCHITECTURE & DESIGN POSTURE",
+        subtitle: "Overall architecture risk across backend and frontend layers",
+        hotspot: "High Risk",
+        gaugeColor: "#EF4444",
+        critical: 0, criticalStatus: "None found",
+        highRisk: 7, highRiskStatus: "Needs improvement",
+        healthy: 7, healthyStatus: "Good job!",
+        benchmarks: [
+          { id: 'H1', label: 'Fat Controllers', val: '146 LOC', status: 'GOOD', score: 20 },
+          { id: 'H2', label: 'Missing Service Layer', val: '2', status: 'GOOD', score: 20 },
+          { id: 'H3', label: 'Missing Repository Pattern', val: '58', status: 'HIGH RISK', score: 85 },
+          { id: 'H4', label: 'Circular Dependencies', val: '0', status: 'GOOD', score: 20 },
+          { id: 'H5', label: 'Shared Utility Abuse', val: '3', status: 'GOOD', score: 20 },
+          { id: 'H6', label: 'Direct SQL in Controllers', val: '95%', status: 'GOOD', score: 20 },
+          { id: 'H7', label: 'God Classes', val: '4', status: 'HIGH RISK', score: 85 },
+          { id: 'H8', label: 'Domain Boundary Violations', val: '12', status: 'HIGH RISK', score: 85 },
+          { id: 'H9', label: 'Shared Database Coupling', val: '85%', status: 'HIGH RISK', score: 85 },
+          { id: 'F1', label: 'Business Logic in Components', val: '341 LOC', status: 'HIGH RISK', score: 85 },
+          { id: 'F2', label: 'Missing Frontend Service/Data Layer', val: '24', status: 'HIGH RISK', score: 85 },
+          { id: 'F3', label: 'God / Oversized Components', val: '7', status: 'HIGH RISK', score: 85 },
+          { id: 'F4', label: 'Prop Drilling / Global State Abuse', val: '2', status: 'GOOD', score: 20 },
+          { id: 'F5', label: 'Legacy / Inconsistent Component Patterns', val: '0', status: 'GOOD', score: 20 }
+        ]
+      },
+      code_quality: {
+        title: "CODE QUALITY POSTURE",
+        subtitle: "Overall code-quality risk assessment of your application",
+        hotspot: "44 / 100 — Moderate",
+        gaugeColor: "#F59E0B",
+        critical: 0, criticalStatus: "None found",
+        highRisk: 4, highRiskStatus: "Needs improvement",
+        healthy: 4, healthyStatus: "Good job!",
+        hotspotBreakdown: [
+          { weight: '25%', name: 'Cyclomatic Complexity', score: 80, value: '18.5' },
+          { weight: '25%', name: 'Code Churn', score: 35, value: '3' },
+          { weight: '20%', name: 'Defect Density', score: 20, value: '3.6' },
+          { weight: '15%', name: 'Class/Function Size', score: 70, value: '10.2' },
+          { weight: '10%', name: 'Business Logic Duplication', score: 75, value: '7.8' },
+          { weight: '5%', name: 'Developer Ownership Risk', score: 15, value: '0.4' }
+        ],
+        benchmarks: [
+          { id: 'H1', label: 'High Cyclomatic Complexity', val: '37 (`ConnectPage`)', status: 'HIGH RISK', score: 85 },
+          { id: 'H2', label: 'Large Classes', val: '224 LOC (`dev-api/src/server.js`)', status: 'GOOD', score: 20 },
+          { id: 'H3', label: 'Large Functions', val: '201 LOC (`ConnectPage`)', status: 'HIGH RISK', score: 85 },
+          { id: 'H4', label: 'Business Logic Duplication', val: '~12.1% (~295 / 2,448 LOC)', status: 'HIGH RISK', score: 85 },
+          { id: 'H5', label: 'Duplicate Code (general)', val: '~7.7% (~189 / 2,448 LOC)', status: 'MODERATE', score: 55 },
+          { id: 'H6', label: 'High Churn Areas', val: '2 changes/mo (top app files)', status: 'GOOD', score: 20 },
+          { id: 'H7', label: 'Defect-Prone Files', val: '1 fix commit (`frontend/src/App.tsx`)', status: 'GOOD', score: 20 },
+          { id: 'H8', label: 'Ownership Issues', val: '100% (1 author / 3 commits)', status: 'GOOD', score: 20 },
+          { id: 'H9', label: 'Parallel Runtime Duplication (additional)', val: '~18.8% (~295 / 1,568 backend+dev-api LOC)', status: 'HIGH RISK', score: 85 },
+          { id: 'H10', label: 'God Page Components (additional)', val: '208 LOC (`ConnectPage.tsx`)', status: 'MODERATE', score: 55 }
+        ]
+      },
+      frontend: {
+        title: "FRONTEND MODERNIZATION POSTURE",
+        subtitle: "React modernization risk — hooks, state, and component structure",
+        hotspot: "High Risk",
+        gaugeColor: "#EF4444",
+        critical: 0, criticalStatus: "None found",
+        highRisk: 4, highRiskStatus: "Needs improvement",
+        healthy: 1, healthyStatus: "Good job!",
+        benchmarks: [
+          { id: 'H1', label: 'UI Component Duplication', val: '25.0% (2/8)', status: 'HIGH RISK', score: 85 },
+          { id: 'H2', label: 'Legacy Class-Based Components', val: '87.5% (7/8)', status: 'MODERATE', score: 55 },
+          { id: 'H3', label: 'Massive Components', val: '222 (`ConnectPage.tsx`)', status: 'MODERATE', score: 55 },
+          { id: 'H4', label: 'Global State Dependencies', val: '75.0% (6/8)', status: 'HIGH RISK', score: 85 },
+          { id: 'H5', label: 'Complex State Management', val: '1 level', status: 'GOOD', score: 20 },
+          { id: 'H6', label: 'Inline Styles / No Design Tokens (additional)', val: '30 across 7 files', status: 'HIGH RISK', score: 85 },
+          { id: 'H7', label: 'Missing Accessibility Roles (additional)', val: '0% (0/8)', status: 'HIGH RISK', score: 85 }
+        ]
+      },
+      backend: {
+        title: "BACKEND MODERNIZATION POSTURE",
+        subtitle: "Backend risk — dynamic vars, SQL leakage, static abuse, API governance",
+        hotspot: "High Risk",
+        gaugeColor: "#EF4444",
+        critical: 0, criticalStatus: "None found",
+        highRisk: 6, highRiskStatus: "Needs improvement",
+        healthy: 1, healthyStatus: "Good job!",
+        benchmarks: [
+          { id: 'H1', label: 'Dynamic Variable Creation', val: '3 (`extract()` calls)', status: 'MODERATE', score: 55 },
+          { id: 'H2', label: 'Global Mutable State', val: '2 module-level stores', status: 'MODERATE', score: 55 },
+          { id: 'H3', label: 'Direct SQL Outside Data Layer', val: '22% (7/32 Eloquent in services)', status: 'HIGH RISK', score: 85 },
+          { id: 'H4', label: 'Static / Singleton Abuse', val: '0', status: 'GOOD', score: 20 },
+          { id: 'H5', label: 'Missing Service Layer', val: '22 (4 fat Laravel controllers + 18 dev-api routes)', status: 'HIGH RISK', score: 85 },
+          { id: 'H6', label: 'API Sprawl', val: '5% single-source (1/19 capabilities)', status: 'HIGH RISK', score: 85 },
+          { id: 'H7', label: 'Missing API Governance', val: '0% (no spec, versioning, or contract tests)', status: 'HIGH RISK', score: 85 },
+          { id: 'H8', label: 'Parallel API Runtimes (additional)', val: '17 duplicated capabilities', status: 'HIGH RISK', score: 85 },
+          { id: 'H9', label: 'Missing Input Validation on dev-api (additional)', val: '4 unvalidated write routes', status: 'HIGH RISK', score: 85 }
+        ]
+      },
+      testing: {
+        title: "TESTING & QA POSTURE",
+        subtitle: "Test coverage risk — unit, integration, and contract gaps",
+        hotspot: "High Risk",
+        gaugeColor: "#EF4444",
+        critical: 0, criticalStatus: "None found",
+        highRisk: 6, highRiskStatus: "Needs improvement",
+        healthy: 1, healthyStatus: "Good job!",
+        benchmarks: [
+          { id: 'H1', label: 'Untested Critical Logic', val: '9 modules', status: 'HIGH RISK', score: 85 },
+          { id: 'H2', label: 'Low Test Coverage', val: '~6% estimated (2/36 app source files; no coverage report)', status: 'HIGH RISK', score: 85 },
+          { id: 'H3', label: 'Missing Integration Tests', val: '0% (0 Feature/HTTP/DB tests)', status: 'HIGH RISK', score: 85 },
+          { id: 'H4', label: 'Missing Contract Tests', val: '0% (0/19 endpoints)', status: 'HIGH RISK', score: 85 },
+          { id: 'H5', label: 'Flaky / Skipped Tests', val: '0', status: 'GOOD', score: 20 },
+          { id: 'H6', label: 'No CI Test Gate', val: 'Backend PHPUnit on PR; frontend build-only; dev-api excluded', status: 'MODERATE', score: 55 },
+          { id: 'H7', label: 'No End-to-End Tests (additional)', val: '0 E2E specs', status: 'HIGH RISK', score: 85 },
+          { id: 'H8', label: 'Assertion-Free Unit Tests (additional)', val: "0% (0/2 tests import 'App' code)", status: 'HIGH RISK', score: 85 }
+        ]
+      },
+      security: {
+        title: "SECURITY ANALYSIS POSTURE",
+        subtitle: "Compliance status based on OWASP Top 10 risk categories",
+        hotspot: "Needs Improvement",
+        gaugeColor: "#EF4444",
+        isSecurity: true,
+        critical: 2, criticalStatus: "Action required",
+        high: 1, highStatus: "Prioritize soon",
+        medium: 6, mediumStatus: "Monitor",
+        clean: 3, cleanStatus: "Well done!",
+        highRiskKpi: 3, highRiskKpiStatus: "Needs attention",
+        healthyKpi: 3, healthyKpiStatus: "Excellent",
+        owaspCoverage: [
+          { id: '6.1', name: 'Broken Access Control', level: 'CRITICAL', color: 'bg-red-500' },
+          { id: '6.2', name: 'Cryptographic Failures', level: 'MEDIUM', color: 'bg-amber-500' },
+          { id: '6.3', name: 'Injection', level: 'CLEAN', color: 'bg-emerald-500' },
+          { id: '6.4', name: 'Insecure Design', level: 'MEDIUM', color: 'bg-amber-500' },
+          { id: '6.5', name: 'Security Misconfiguration', level: 'HIGH', color: 'bg-orange-500' },
+          { id: '6.6', name: 'Vulnerable and Outdated Components', level: 'CLEAN', color: 'bg-emerald-500' },
+          { id: '6.7', name: 'Identification and Authentication Failures', level: 'CRITICAL', color: 'bg-red-500' },
+          { id: '6.8', name: 'Software and Data Integrity Failures', level: 'MEDIUM', color: 'bg-amber-500' },
+          { id: '6.9', name: 'Security Logging and Monitoring Failures', level: 'MEDIUM', color: 'bg-amber-500' },
+          { id: '6.10', name: 'Server-Side Request Forgery (SSRF)', level: 'CLEAN', color: 'bg-emerald-500' },
+          { id: '6.11', name: 'Other Security Reviews', level: 'MEDIUM', color: 'bg-amber-500' },
+          { id: '6.12', name: 'DevSecOps Security Assessment', level: 'MEDIUM', color: 'bg-amber-500' }
+        ],
+        benchmarks: [
+          { id: 'H1', label: 'Critical Vulnerabilities', val: '1 (unauthenticated API surface)', status: 'HIGH RISK', score: 85 },
+          { id: 'H2', label: 'High Vulnerabilities', val: '3 (CORS wildcard, session IDOR, bulk import)', status: 'MODERATE', score: 55 },
+          { id: 'H3', label: 'Medium Vulnerabilities', val: '6 (default creds, debug mode, missing headers, no rate limit, exposed DB ports, no audit logging)', status: 'MODERATE', score: 55 },
+          { id: 'H4', label: 'Vulnerability Density', val: '3.3/KLOC (10 findings / 3.03 KLOC)', status: 'HIGH RISK', score: 85 },
+          { id: 'H5', label: 'OWASP Top 10 Compliance', val: '25% categories clean (3/12)', status: 'HIGH RISK', score: 85 },
+          { id: 'H6', label: 'Critical/High Vulnerable Deps', val: '0 (npm audit: critical=high)', status: 'GOOD', score: 20 },
+          { id: 'H7', label: 'Outdated Dependencies', val: '0% flagged (Laravel 12, React 19, Vite 6 — current majors)', status: 'GOOD', score: 20 },
+          { id: 'H8', label: 'End of Life Dependencies', val: '0 EOL majors detected', status: 'GOOD', score: 20 }
+        ]
+      },
+      debt: {
+        title: "TECHNICAL DEBT POSTURE",
+        subtitle: "Debt readiness — harnesses, tools, database, AI usage, and env",
+        hotspot: "High Risk",
+        gaugeColor: "#EF4444",
+        critical: 0, criticalStatus: "None found",
+        highRisk: 3, highRiskStatus: "Needs improvement",
+        healthy: 0, healthyStatus: "Not yet",
+        benchmarks: [
+          { id: 'D1', label: 'Code Repository Health', val: '.gitignore present (11 lines); 1 CI workflow (`.github/workflows/ci.yml`); no CODEOWNERS or PR template; `backend/composer.lock` missing; 1 npm lock file committed', status: 'MODERATE', score: 55 },
+          { id: 'D2', label: 'Third-Party Tool Usage', val: '7 of 8 intro/relevant packages missing: `phpunit/phpunit` declared in `backend/composer.json` but no `phpunit.xml` and not run in CI', status: 'MODERATE', score: 55 },
+          { id: 'D3', label: 'AI Tool / Agentic Readiness', val: '5 `.AI/HINTS.md` files + root guide; `/docs/swagger` stub only; no OpenAPI `current`; enumerated Discovery/Connect specs; but parallel runtimes block safe autonomous execution', status: 'MODERATE', score: 55 },
+          { id: 'D4', label: 'Database Usage', val: 'Manual dev/app/test/init.sql only — 0 Laravel migrations; 5 shared MariaDB tables; partial FK: `discovery_nodes.parent_id` lacks referential FK; Mongo mock in `dev-api`; test seed is insert-only', status: 'HIGH RISK', score: 85 },
+          { id: 'D5', label: 'Development Environment', val: '`backend/.env.example` present; `dev-api/.env.example` present; `docker-compose.yml` = 2 containers; dev-api uses Docker and non-root user, no port publishing; no ESLint/Prettier/githooks', status: 'MODERATE', score: 55 },
+          { id: 'D6', label: 'Test & CI Verification Baseline (additional)', val: '2 PHPUnit test files (2 methods) with 0% production code imports; 0 frontend/dev-api tests; build-only; dev-api excluded from CI', status: 'HIGH RISK', score: 85 },
+          { id: 'D7', label: 'Parallel API Functions (additional)', val: 'Laravel `/api/v1/notes/api.php` (18 routes) mirrored by dev-api `/api/v1/notes.js` (16 routes); duplicated per `doc/CODEBASE_AUDIT_ISSUES.md`', status: 'HIGH RISK', score: 85 }
+        ]
+      }
+    };
+
+    function render() {
+      var viewport = document.getElementById('dynamic-viewport');
+      if (!viewport) return;
+      viewport.innerHTML = '';
+
+      document.querySelectorAll('#sidebar-nav button').forEach(function(btn) {
+        var isMatch = btn.getAttribute('data-nav') === currentNav;
+        btn.className = "w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all " + 
+          (isMatch ? "bg-blue-50/80 text-blue-600 border border-blue-100 shadow-sm" : "text-slate-600 hover:bg-slate-50");
+      });
+
+      ['Discovery', 'Run', 'Optimize'].forEach(function(tab) {
+        var el = document.getElementById('lifecycle-tab-' + tab);
+        if (el) {
+          var isMatch = currentNav === tab;
+          el.className = "flex items-center gap-4 p-4 rounded-2xl border text-left transition-all " + 
+            (isMatch ? "bg-white border-blue-500 shadow-md ring-2 ring-blue-500/10" : "bg-white/60 border-slate-200 hover:bg-white");
+        }
+      });
+
+      if (currentNav === 'Run') {
+        renderRunSection(viewport);
+      } else if (currentNav === 'Discovery') {
+        renderDiscoverySection(viewport);
+      } else if (currentNav === 'Optimize') {
+        renderOptimizeSection(viewport);
+      } else {
+        renderPlaceholderView(viewport, currentNav + ' Section', 'Analysis dashboard for ' + currentNav);
+      }
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    /* OPTIMIZE VIEW SECTION */
+    function renderOptimizeSection(container) {
+      var html = '<div class="space-y-6 fade-in">' +
+        /* Outer Blue Header Box */
+        '<div class="bg-[#EAEFF5] p-5 rounded-2xl border border-slate-200/80 space-y-4">' +
+          
+          /* Main Optimize Header */
+          '<div class="flex items-center gap-3 text-slate-800">' +
+            '<div class="p-2.5 bg-blue-100/70 text-blue-600 rounded-xl"><i data-lucide="line-chart" class="w-5 h-5"></i></div>' +
+            '<div>' +
+              '<h3 class="font-extrabold text-base text-slate-900 leading-tight">Optimize</h3>' +
+              '<p class="text-xs text-slate-500 font-medium">Measure and improve</p>' +
+            '</div>' +
+          '</div>' +
+
+          /* 3 Feature Cards Grid */
+          '<div class="grid grid-cols-3 gap-4 pt-1">' +
+            '<div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5 flex items-start gap-3">' +
+              '<div class="p-2 bg-rose-100/80 text-rose-500 rounded-lg shrink-0"><i data-lucide="target" class="w-4 h-4"></i></div>' +
+              '<div>' +
+                '<h4 class="font-bold text-xs text-slate-900">Track key metrics</h4>' +
+                '<p class="text-[11px] text-slate-400 font-medium mt-0.5">Monitor performance in real time</p>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5 flex items-start gap-3">' +
+              '<div class="p-2 bg-emerald-100/80 text-emerald-600 rounded-lg shrink-0"><i data-lucide="bar-chart-2" class="w-4 h-4"></i></div>' +
+              '<div>' +
+                '<h4 class="font-bold text-xs text-slate-900">Identify improvements</h4>' +
+                '<p class="text-[11px] text-slate-400 font-medium mt-0.5">Spot trends and opportunities</p>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5 flex items-start gap-3">' +
+              '<div class="p-2 bg-emerald-100/80 text-emerald-600 rounded-lg shrink-0"><i data-lucide="check-square" class="w-4 h-4"></i></div>' +
+              '<div>' +
+                '<h4 class="font-bold text-xs text-slate-900">Drive better outcomes</h4>' +
+                '<p class="text-[11px] text-slate-400 font-medium mt-0.5">Continuously optimize and deliver value</p>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          /* Bottom Nav Action Cards */
+          '<div class="grid grid-cols-3 gap-4 pt-2">' +
+            
+            /* Card 1: Run Validation Engine */
+            '<div onclick="selectOptimizeBlock(\'run_validation\')" class="cursor-pointer bg-white border border-slate-200/90 hover:border-slate-300 rounded-2xl p-4 transition-all hover:shadow-md flex flex-col justify-between h-28 ' + (currentOptimizeBlock === 'run_validation' ? 'ring-2 ring-blue-500/20 border-blue-400' : '') + '">' +
+              '<div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">' +
+                '<i data-lucide="flask-conical" class="w-4 h-4"></i>' +
+              '</div>' +
+              '<div class="flex items-center justify-between mt-auto">' +
+                '<span class="font-bold text-xs text-slate-800">Run Validation Engine</span>' +
+                '<i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>' +
+              '</div>' +
+            '</div>' +
+
+            /* Card 2: Results */
+            '<div onclick="selectOptimizeBlock(\'results\')" class="cursor-pointer bg-white border border-slate-200/90 hover:border-slate-300 rounded-2xl p-4 transition-all hover:shadow-md flex flex-col justify-between h-28 ' + (currentOptimizeBlock === 'results' ? 'ring-2 ring-blue-500/20 border-blue-400' : '') + '">' +
+              '<div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">' +
+                '<i data-lucide="bar-chart-3" class="w-4 h-4"></i>' +
+              '</div>' +
+              '<div class="flex items-center justify-between mt-auto">' +
+                '<span class="font-bold text-xs text-slate-800">Results</span>' +
+                '<i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>' +
+              '</div>' +
+            '</div>' +
+
+            /* Card 3: Result Outcomes */
+            '<div onclick="selectOptimizeBlock(\'outcomes\')" class="cursor-pointer bg-white border border-slate-200/90 hover:border-slate-300 rounded-2xl p-4 transition-all hover:shadow-md flex flex-col justify-between h-28 ' + (currentOptimizeBlock === 'outcomes' ? 'ring-2 ring-blue-500/20 border-blue-400' : '') + '">' +
+              '<div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center">' +
+                '<i data-lucide="target" class="w-4 h-4"></i>' +
+              '</div>' +
+              '<div class="flex items-center justify-between mt-auto">' +
+                '<span class="font-bold text-xs text-slate-800">Result Outcomes</span>' +
+                '<i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>' +
+              '</div>' +
+            '</div>' +
+
+          '</div>' +
+
+        '</div>' +
+      '</div>';
+
+      container.innerHTML = html;
+    }
+
+    function renderRunSection(container) {
+      var html = '<div class="space-y-5 fade-in">' +
+        
+        /* Top Selection Header Card */
+        '<div class="bg-[#EAEFF5] p-5 rounded-2xl border border-slate-200/70 space-y-3">' +
+          '<div class="flex items-center gap-2.5 text-slate-800">' +
+            '<div class="p-2 bg-slate-200/80 rounded-xl text-slate-600"><i data-lucide="settings" class="w-4 h-4"></i></div>' +
+            '<div>' +
+              '<h3 class="font-extrabold text-base text-slate-900 leading-tight">Run</h3>' +
+              '<p class="text-xs text-slate-500 font-medium">Operate and track</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-2 gap-4 pt-1">' +
+            '<div>' +
+              '<label class="block text-xs font-semibold text-slate-500 mb-1.5">Flow type</label>' +
+              '<div class="relative">' +
+                '<select class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none appearance-none shadow-sm cursor-pointer pr-8">' +
+                  '<option>⚡ Code Takeover Agent</option>' +
+                '</select>' +
+                '<i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none"></i>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-semibold text-slate-500 mb-1.5">Project</label>' +
+              '<div class="relative">' +
+                '<select class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none appearance-none shadow-sm cursor-pointer pr-8">' +
+                  '<option>01 Code Take Over Flow 22nd July</option>' +
+                '</select>' +
+                '<i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none"></i>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<p class="text-[11px] text-slate-400 font-medium pt-0.5">Other flows open the Workflow Execution Report for the selected project.</p>' +
+        '</div>' +
+
+        /* Main Outer Container */
+        '<div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-5">' +
+          
+          /* Outer Header Bar */
+          '<div class="flex items-center justify-between border-b border-slate-100 pb-5">' +
+            '<div class="flex items-start gap-3">' +
+              '<div class="p-2.5 bg-orange-100/70 text-orange-500 rounded-xl"><i data-lucide="bar-chart-2" class="w-5 h-5"></i></div>' +
+              '<div>' +
+                '<h2 class="text-base font-extrabold text-slate-900 leading-tight">Workflow Execution Report</h2>' +
+                '<p class="text-xs font-semibold text-slate-500 mt-0.5">Code Takeover Agent · 01 Code Take Over Flow 22nd July</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<button onclick="showToast(\'Downloading PNG Report...\')" class="flex items-center gap-2 px-3.5 py-2 bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-bold transition-all shadow-sm active:scale-95">' +
+                '<i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-500"></i> Download PNG' +
+              '</button>' +
+              '<button onclick="showToast(\'Downloading PDF Report...\')" class="flex items-center gap-2 px-3.5 py-2 bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-bold transition-all shadow-sm active:scale-95">' +
+                '<i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-500"></i> Download PDF' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="text-xs text-slate-400 font-medium -mt-2">Generated 22/07/2026, 13:19:18</div>' +
+
+          /* Inner Execution Box */
+          '<div class="border border-slate-200/80 rounded-2xl p-5 bg-white space-y-5 shadow-xs">' +
+            '<div class="flex items-center justify-between">' +
+              '<div>' +
+                '<h3 class="text-sm font-extrabold text-slate-900 tracking-tight">Workflow Execution Report</h3>' +
+                '<p class="text-xs text-slate-500 font-semibold mt-0.5">Code Takeover Agent · 01 Code Take Over Flow 22nd July</p>' +
+              '</div>' +
+              '<div class="text-xs text-slate-400 font-medium">22/07/2026, 13:19:18</div>' +
+            '</div>' +
+
+            /* 5 Metric Summary Cards */
+            '<div class="grid grid-cols-5 gap-3.5">' +
+              
+              /* 1. Total Runtime */
+              '<div class="bg-[#F0F6FF] border border-blue-200/80 rounded-xl p-4 flex flex-col justify-between h-24 border-l-4 border-l-blue-500 transition-transform hover:-translate-y-0.5">' +
+                '<div class="flex items-center gap-2 text-blue-600">' +
+                  '<i data-lucide="clock" class="w-4 h-4"></i>' +
+                  '<span class="text-[11px] font-bold uppercase tracking-wider">TOTAL RUNTIME</span>' +
+                '</div>' +
+                '<div class="text-2xl font-extrabold text-slate-900 tracking-tight">10m 5s</div>' +
+              '</div>' +
+
+              /* 2. Total Tokens */
+              '<div class="bg-[#FAF5FF] border border-purple-200/80 rounded-xl p-4 flex flex-col justify-between h-24 border-l-4 border-l-purple-500 transition-transform hover:-translate-y-0.5">' +
+                '<div class="flex items-center gap-2 text-purple-600">' +
+                  '<i data-lucide="zap" class="w-4 h-4"></i>' +
+                  '<span class="text-[11px] font-bold uppercase tracking-wider">TOTAL TOKENS</span>' +
+                '</div>' +
+                '<div class="text-2xl font-extrabold text-slate-900 tracking-tight" id="counter-tokens">3,759,858</div>' +
+              '</div>' +
+
+              /* 3. Agents Completed */
+              '<div class="bg-[#F0FDF4] border border-emerald-200/80 rounded-xl p-4 flex flex-col justify-between h-24 border-l-4 border-l-emerald-500 transition-transform hover:-translate-y-0.5">' +
+                '<div class="flex items-center gap-2 text-emerald-600">' +
+                  '<i data-lucide="check-circle-2" class="w-4 h-4"></i>' +
+                  '<span class="text-[11px] font-bold uppercase tracking-wider">AGENTS COMPLETED</span>' +
+                '</div>' +
+                '<div class="text-2xl font-extrabold text-slate-900 tracking-tight">7/7</div>' +
+              '</div>' +
+
+              /* 4. Agents with Token Data */
+              '<div class="bg-[#F0F9FF] border border-sky-200/80 rounded-xl p-4 flex flex-col justify-between h-24 border-l-4 border-l-sky-500 transition-transform hover:-translate-y-0.5">' +
+                '<div class="flex items-center gap-2 text-sky-600">' +
+                  '<i data-lucide="sparkles" class="w-4 h-4"></i>' +
+                  '<span class="text-[11px] font-bold uppercase tracking-wider">AGENTS WITH TOKEN DATA</span>' +
+                '</div>' +
+                '<div class="text-2xl font-extrabold text-slate-900 tracking-tight">7/7</div>' +
+              '</div>' +
+
+              /* 5. Selected LLM */
+              '<div class="bg-[#FFFBEB] border border-amber-200/80 rounded-xl p-4 flex flex-col justify-between h-24 border-l-4 border-l-amber-500 transition-transform hover:-translate-y-0.5">' +
+                '<div class="flex items-center gap-2 text-amber-600">' +
+                  '<i data-lucide="cpu" class="w-4 h-4"></i>' +
+                  '<span class="text-[11px] font-bold uppercase tracking-wider">SELECTED LLM</span>' +
+                '</div>' +
+                '<div class="text-2xl font-extrabold text-slate-900 tracking-tight">auto</div>' +
+              '</div>' +
+
+            '</div>' +
+
+            /* Agents Table */
+            '<div class="overflow-x-auto pt-2">' +
+              '<table class="w-full text-left border-collapse">' +
+                '<thead>' +
+                  '<tr class="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">' +
+                    '<th class="pb-3 w-10 text-slate-400">#</th>' +
+                    '<th class="pb-3">AGENT</th>' +
+                    '<th class="pb-3 text-center">STATUS</th>' +
+                    '<th class="pb-3 text-right">RUNTIME</th>' +
+                    '<th class="pb-3 text-right">TOKENS</th>' +
+                  '</tr>' +
+                '</thead>' +
+                '<tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">';
+
+      runAgentsData.forEach(function(agent, index) {
+        var delay = (index * 0.07).toFixed(2);
+        html += '<tr class="hover:bg-slate-50/80 transition-colors animate-row" style="animation-delay: ' + delay + 's;">' +
+          '<td class="py-3.5 text-slate-400 font-normal">' + agent.id + '</td>' +
+          '<td class="py-3.5">' +
+            '<div onclick="openAgentInspectorInNewTab(\'' + agent.name + '\')" class="flex items-center gap-3 cursor-pointer group hover:opacity-80 transition-opacity">' +
+              '<div class="w-7 h-7 rounded-lg flex items-center justify-center ' + agent.color + '"><i data-lucide="' + agent.icon + '" class="w-4 h-4"></i></div>' +
+              '<span class="font-extrabold text-blue-600 group-hover:underline text-xs flex items-center gap-1.5">' + agent.name + ' <i data-lucide="external-link" class="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity"></i></span>' +
+            '</div>' +
+          '</td>' +
+          '<td class="py-3.5 text-center">' +
+            '<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100/80 text-emerald-700">' + agent.status + '</span>' +
+          '</td>' +
+          '<td class="py-3.5 text-right font-medium text-slate-600">' + agent.runtime + '</td>' +
+          '<td class="py-3.5 text-right text-xs"><span class="font-extrabold text-slate-900">' + agent.tokens + '</span> <span class="font-semibold text-slate-600">tokens</span></td>' +
+        '</tr>';
+      });
+
+      html += '</tbody>' +
+                '<tfoot>' +
+                  '<tr class="border-t-2 border-slate-100 font-extrabold text-xs text-slate-900">' +
+                    '<td colspan="3" class="pt-4">Workflow totals</td>' +
+                    '<td class="pt-4 text-right">10m 5s</td>' +
+                    '<td class="pt-4 text-right"><span class="font-extrabold text-slate-900">3,759,858</span> <span class="font-semibold text-slate-600">tokens</span></td>' +
+                  '</tr>' +
+                '</tfoot>' +
+              '</table>' +
+            '</div>' +
+
+          '</div>' +
+
+        '</div>' +
+      '</div>';
+
+      container.innerHTML = html;
+
+      animateTokenCounter();
+    }
+
+    function animateTokenCounter() {
+      var el = document.getElementById('counter-tokens');
+      if (!el) return;
+      var target = 3759858;
+      var current = 3000000;
+      var step = (target - current) / 20;
+      
+      var timer = setInterval(function() {
+        current += step;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        el.innerText = Math.floor(current).toLocaleString();
+      }, 25);
+    }
+
+    function renderDiscoverySection(container) {
+      var html = '<div class="bg-[#EBF0F7] rounded-2xl p-5 border border-slate-200 space-y-4">' +
+        '<div class="flex items-center gap-2.5">' +
+          '<div class="p-2 bg-amber-100 text-amber-600 rounded-lg"><i data-lucide="compass" class="w-5 h-5"></i></div>' +
+          '<div>' +
+            '<h3 class="font-bold text-slate-900 text-base">Discovery</h3>' +
+            '<p class="text-xs text-slate-500">Understand the landscape</p>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="bg-[#DDE5EE] p-3.5 rounded-xl space-y-1.5">' +
+          '<label class="block text-xs font-semibold text-slate-600">Project</label>' +
+          '<select class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 outline-none">' +
+            '<option>discovery-14 July</option>' +
+          '</select>' +
+          '<p class="text-xs text-slate-400">Show Discovery analysis for the selected project.</p>' +
+        '</div>' +
+
+        '<div class="grid grid-cols-7 gap-3">';
+
+      discoveryCards.forEach(function(card) {
+        var isSelected = currentSelectedBlock === card.id;
+        var activeClass = isSelected 
+          ? "bg-white border-2 border-orange-500 shadow-sm" 
+          : "bg-white border border-slate-200/80 hover:border-slate-300";
+
+        html += '<div onclick="selectBlock(\'' + card.id + '\')" class="relative cursor-pointer p-3.5 rounded-xl transition-all flex flex-col justify-between h-32 ' + activeClass + '">' +
+          (card.alert ? '<div class="absolute top-2 right-2 text-orange-500"><i data-lucide="alert-circle" class="w-4 h-4 fill-orange-500 text-white"></i></div>' : '') +
+          '<div class="w-8 h-8 rounded-lg flex items-center justify-center ' + card.color + '">' +
+            '<i data-lucide="' + card.icon + '" class="w-4.5 h-4.5"></i>' +
+          '</div>' +
+          '<div class="text-xs font-bold text-slate-800 leading-snug">' + card.title + '</div>' +
+          '<div class="flex justify-end text-slate-400">' +
+            '<i data-lucide="' + (isSelected ? 'chevron-down' : 'chevron-right') + '" class="w-4 h-4 ' + (isSelected ? 'text-orange-500 font-bold' : '') + '"></i>' +
+          '</div>' +
+        '</div>';
+      });
+
+      html += '</div></div>';
+
+      // Graph Container (Renders Skeleton during loading, or loaded content)
+      if (isLoadingGraph) {
+        html += renderSkeletonGraph();
+      } else {
+        html += renderGraphForBlock(currentSelectedBlock);
+      }
+
+      container.innerHTML = html;
+    }
+
+    // SKELETON ANIMATION PLACEHOLDER
+    function renderSkeletonGraph() {
+      return '<div class="mt-4 space-y-4 fade-in">' +
+        '<div class="h-5 w-56 rounded skeleton-loading"></div>' +
+        '<div class="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">' +
+          '<div class="h-5 w-72 rounded skeleton-loading"></div>' +
+          '<div class="grid grid-cols-4 gap-4 mt-4">' +
+            '<div class="h-32 rounded-xl skeleton-loading"></div>' +
+            '<div class="h-32 rounded-xl skeleton-loading"></div>' +
+            '<div class="h-32 rounded-xl skeleton-loading"></div>' +
+            '<div class="h-32 rounded-xl skeleton-loading"></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">' +
+          '<div class="h-5 w-48 rounded skeleton-loading"></div>' +
+          '<div class="h-8 w-full rounded skeleton-loading"></div>' +
+          '<div class="h-8 w-full rounded skeleton-loading"></div>' +
+          '<div class="h-8 w-full rounded skeleton-loading"></div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function renderGraphForBlock(blockId) {
+      var data = analysisData[blockId] || analysisData['architecture'];
+      var cardInfo = discoveryCards.find(function(c) { return c.id === blockId; });
+
+      var html = '<div class="mt-4 space-y-4 fade-in">' +
+        '<div class="text-sm font-bold text-slate-800 uppercase tracking-wide px-1">' + (cardInfo ? cardInfo.title : 'Analysis') + '</div>' +
+
+        '<div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">' +
+          '<h2 class="text-sm font-extrabold text-slate-900 tracking-wide uppercase">' + data.title + '</h2>' +
+          '<p class="text-xs text-slate-400 mt-1">' + data.subtitle + '</p>';
+
+      if (data.isSecurity) {
+        html += '<div class="grid grid-cols-7 gap-3 mt-4">' +
+          '<div class="bg-white border border-slate-200 rounded-xl p-3.5 text-center flex flex-col items-center justify-center">' +
+            '<div class="relative w-20 h-20 flex items-center justify-center">' +
+              '<svg class="w-full h-full transform -rotate-90"><circle cx="40" cy="40" r="30" stroke="#F3F4F6" stroke-width="7" fill="transparent"/><circle cx="40" cy="40" r="30" stroke="#EF4444" stroke-width="7" stroke-dasharray="190" stroke-dashoffset="50" stroke-linecap="round" fill="transparent"/></svg>' +
+              '<div class="absolute flex flex-col items-center"><i data-lucide="alert-triangle" class="w-4 h-4 text-red-500"></i><span class="text-[9px] font-bold text-slate-800 uppercase">HIGH RISK</span></div>' +
+            '</div>' +
+            '<span class="text-xs text-slate-400 font-medium mt-1">Compliance Status</span>' +
+            '<span class="text-xs font-bold text-red-600">' + data.hotspot + '</span>' +
+          '</div>' +
+          '<div class="bg-white border-l-4 border-l-red-500 border border-slate-200 rounded-xl p-3 flex flex-col justify-between"><div><span class="text-2xl font-black text-red-500">' + data.critical + '</span><p class="text-xs text-slate-500">Critical</p></div><div class="bg-red-100 text-red-600 text-xs text-center py-1 rounded font-bold">' + data.criticalStatus + '</div></div>' +
+          '<div class="bg-white border-l-4 border-l-orange-500 border border-slate-200 rounded-xl p-3 flex flex-col justify-between"><div><span class="text-2xl font-black text-orange-500">' + data.high + '</span><p class="text-xs text-slate-500">High</p></div><div class="bg-orange-100 text-orange-600 text-xs text-center py-1 rounded font-bold">' + data.highStatus + '</div></div>' +
+          '<div class="bg-white border-l-4 border-l-amber-500 border border-slate-200 rounded-xl p-3 flex flex-col justify-between"><div><span class="text-2xl font-black text-amber-500">' + data.medium + '</span><p class="text-xs text-slate-500">Medium</p></div><div class="bg-amber-100 text-amber-600 text-xs text-center py-1 rounded font-bold">' + data.mediumStatus + '</div></div>' +
+          '<div class="bg-white border-l-4 border-l-emerald-500 border border-slate-200 rounded-xl p-3 flex flex-col justify-between"><div><span class="text-2xl font-black text-emerald-500">' + data.clean + '</span><p class="text-xs text-slate-500">Clean</p></div><div class="bg-emerald-100 text-emerald-600 text-xs text-center py-1 rounded font-bold">' + data.cleanStatus + '</div></div>' +
+          '<div class="bg-white border-l-4 border-l-red-500 border border-slate-200 rounded-xl p-3 flex flex-col justify-between"><div><span class="text-2xl font-black text-red-500">' + data.highRiskKpi + '</span><p class="text-xs text-slate-500">High risk KPIs</p></div><div class="bg-red-100 text-red-600 text-xs text-center py-1 rounded font-bold">' + data.highRiskKpiStatus + '</div></div>' +
+          '<div class="bg-white border-l-4 border-l-emerald-500 border border-slate-200 rounded-xl p-3 flex flex-col justify-between"><div><span class="text-2xl font-black text-emerald-500">' + data.healthyKpi + '</span><p class="text-xs text-slate-500">Healthy KPIs</p></div><div class="bg-emerald-100 text-emerald-600 text-xs text-center py-1 rounded font-bold">' + data.healthyKpiStatus + '</div></div>' +
+        '</div></div>';
+
+        html += '<div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">' +
+          '<div class="flex justify-between items-center mb-4">' +
+            '<h3 class="font-bold text-slate-800 text-sm">OWASP Top 10 (2021) Coverage</h3>' +
+            '<div class="flex gap-2.5 text-xs font-bold"><span class="text-red-500">• Critical</span><span class="text-orange-500">• High</span><span class="text-amber-500">• Medium</span><span class="text-emerald-500">• Clean</span></div>' +
+          '</div>' +
+          '<div class="space-y-3">';
+
+        data.owaspCoverage.forEach(function(item) {
+          html += '<div class="grid grid-cols-12 gap-3 items-center text-xs">' +
+            '<div class="col-span-4 font-semibold text-slate-600 truncate text-xs">' + item.id + ' ' + item.name + '</div>' +
+            '<div class="col-span-7 bg-slate-100 rounded-full h-2.5 overflow-hidden">' +
+              '<div class="' + item.color + ' h-full transition-all duration-500" style="width: ' + (item.level === 'CRITICAL' ? '90%' : item.level === 'HIGH' ? '70%' : item.level === 'MEDIUM' ? '50%' : '20%') + '"></div>' +
+            '</div>' +
+            '<div class="col-span-1 text-right font-bold text-xs">' + item.level + '</div>' +
+          '</div>';
+        });
+
+        html += '</div></div>';
+      } else {
+        html += '<div class="grid grid-cols-4 gap-4 mt-4">' +
+          '<div class="bg-white border border-slate-200 rounded-xl p-4 text-center flex flex-col items-center justify-center">' +
+            '<div class="relative w-24 h-24 flex items-center justify-center">' +
+              '<svg class="w-full h-full transform -rotate-90"><circle cx="48" cy="48" r="38" stroke="#F3F4F6" stroke-width="8" fill="transparent"/><circle cx="48" cy="48" r="38" stroke="' + data.gaugeColor + '" stroke-width="8" stroke-dasharray="240" stroke-dashoffset="60" stroke-linecap="round" fill="transparent"/></svg>' +
+              '<div class="absolute flex flex-col items-center">' +
+                '<i data-lucide="alert-triangle" class="w-4 h-4 text-red-500 mb-0.5"></i>' +
+                '<span class="text-[10px] font-bold text-slate-800 uppercase tracking-tight">SCORE</span>' +
+              '</div>' +
+            '</div>' +
+            '<span class="text-xs text-slate-400 font-medium mt-1">Hotspot Score</span>' +
+            '<span class="text-sm font-bold text-slate-800">' + data.hotspot + '</span>' +
+          '</div>' +
+
+          '<div class="bg-white border-l-4 border-l-red-500 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">' +
+            '<div><span class="text-3xl font-black text-red-500">' + data.critical + '</span><p class="text-xs text-slate-500 font-medium mt-1">Critical components</p></div>' +
+            '<div class="bg-emerald-50 text-emerald-600 text-xs text-center py-1.5 rounded-lg font-bold">' + data.criticalStatus + '</div>' +
+          '</div>' +
+
+          '<div class="bg-white border-l-4 border-l-orange-400 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">' +
+            '<div><span class="text-3xl font-black text-orange-400">' + data.highRisk + '</span><p class="text-xs text-slate-500 font-medium mt-1">High-risk KPIs</p></div>' +
+            '<div class="bg-orange-50 text-orange-600 text-xs text-center py-1.5 rounded-lg font-bold">' + data.highRiskStatus + '</div>' +
+          '</div>' +
+
+          '<div class="bg-white border-l-4 border-l-emerald-500 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">' +
+            '<div><span class="text-3xl font-black text-emerald-500">' + data.healthy + '</span><p class="text-xs text-slate-500 font-medium mt-1">Healthy KPIs</p></div>' +
+            '<div class="bg-emerald-50 text-emerald-600 text-xs text-center py-1.5 rounded-lg font-bold">' + data.healthyStatus + '</div>' +
+          '</div>' +
+        '</div></div>';
+      }
+
+      if (data.hotspotBreakdown) {
+        html += '<div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">' +
+          '<h3 class="font-bold text-slate-800 text-sm">Hotspot Score Breakdown</h3>' +
+          '<div class="space-y-3">';
+
+        data.hotspotBreakdown.forEach(function(item) {
+          html += '<div class="grid grid-cols-12 gap-3 items-center text-xs">' +
+            '<div class="col-span-1 text-slate-400 font-bold text-xs">' + item.weight + '</div>' +
+            '<div class="col-span-3 font-semibold text-slate-700 text-xs">' + item.name + '</div>' +
+            '<div class="col-span-7 bg-slate-100 rounded-full h-2.5 overflow-hidden">' +
+              '<div class="bg-orange-500 h-full transition-all duration-500" style="width: ' + item.score + '%"></div>' +
+            '</div>' +
+            '<div class="col-span-1 text-right font-mono font-bold text-slate-700 text-xs">' + item.value + '</div>' +
+          '</div>';
+        });
+
+        html += '</div></div>';
+      }
+
+      html += '<div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">' +
+        '<div class="flex items-center justify-between mb-4">' +
+          '<h3 class="font-bold text-slate-800 text-sm">Benchmark Ratings Summary</h3>' +
+          '<div class="flex items-center gap-3 text-xs font-semibold">' +
+            '<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Good</span>' +
+            '<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span> Moderate</span>' +
+            '<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> High Risk</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="space-y-3 font-mono">';
+
+      data.benchmarks.forEach(function(row) {
+        var badgeClass = row.status === 'GOOD' ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : (row.status === 'MODERATE' ? 'bg-amber-100 text-amber-700 border-amber-300' : 'bg-red-100 text-red-700 border-red-300');
+        html += '<div class="grid grid-cols-12 gap-3 items-center text-xs py-2 border-b border-slate-100 px-1">' +
+          '<div class="col-span-3 flex items-center gap-2"><span class="font-bold text-slate-400 w-6 text-xs">' + row.id + '</span><span class="font-semibold text-slate-700 truncate font-sans text-xs">' + row.label + '</span></div>' +
+          '<div class="col-span-4 relative h-2.5 bg-gradient-to-r from-emerald-300 via-orange-300 to-red-300 rounded-full"><div class="absolute -top-1 w-4 h-4 bg-white border-2 border-slate-700 rounded-full shadow-sm transition-all duration-300" style="left: ' + row.score + '%;"></div></div>' +
+          '<div class="col-span-4 text-right font-medium text-slate-600 break-words leading-snug text-xs">' + row.val + '</div>' +
+          '<div class="col-span-1 text-right"><span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold border ' + badgeClass + '">' + row.status + '</span></div>' +
+        '</div>';
+      });
+
+      html += '</div></div></div>';
+      return html;
+    }
+
+    function renderPlaceholderView(container, title, desc) {
+      container.innerHTML = '<div class="bg-white rounded-2xl p-12 text-center border border-slate-200 shadow-sm space-y-3 my-auto fade-in">' +
+        '<div class="w-12 h-12 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center mx-auto"><i data-lucide="bar-chart-3" class="w-6 h-6"></i></div>' +
+        '<h3 class="text-lg font-bold text-slate-800">' + title + '</h3>' +
+        '<p class="text-slate-400 text-sm max-w-xs mx-auto">' + desc + '</p>' +
+      '</div>';
+    }
+
+    window.onload = function() {
+      render();
+    };
+  </script>
+</body>
+</html>
